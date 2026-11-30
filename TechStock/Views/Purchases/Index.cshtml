@@ -1,0 +1,36 @@
+﻿@model List<TechStock.Models.Purchase>
+
+@{
+    ViewData["Title"] = "Purchases";
+}
+
+<h1>Purchases</h1>
+<a asp-action="Create" class="btn btn-primary mb-3">New purchase</a>
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Date</th>
+            <th>Supplier</th>
+            <th>Total</th>
+            <th>Status</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var purchase in Model)
+        {
+            @* Cancelled purchases stay in the list, greyed out, to keep the history *@
+            <tr class="@(purchase.IsCancelled ? "text-muted" : "")">
+                <td>@purchase.Date.ToString("yyyy-MM-dd HH:mm")</td>
+                <td>@purchase.Supplier?.Name</td>
+                <td>@purchase.Total.ToString("N2")</td>
+                <td>@(purchase.IsCancelled ? "Cancelled" : "Completed")</td>
+            </tr>
+        }
+    </tbody>
+</table>

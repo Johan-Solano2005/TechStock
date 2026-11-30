@@ -1,0 +1,150 @@
+﻿@model TechStock.ViewModels.PurchaseCreateViewModel
+
+@{
+    ViewData["Title"] = "New purchase";
+    var suppliers = (List<TechStock.Models.Supplier>)ViewBag.Suppliers;
+    var products = (List<TechStock.Models.Product>)ViewBag.Products;
+    var categories = (List<string>)ViewBag.Categories;
+}
+<h1>New purchase</h1>
+
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+<form asp-action="Create" method="post">
+
+    <div class="mb-3">
+        <label class="form-label">Supplier</label>
+        <select name="SupplierId" class="form-select" required>
+            <option value="">Select a supplier</option>
+            @foreach (var supplier in suppliers)
+            {
+                <option value="@supplier.Id">@supplier.Name</option>
+            }
+        </select>
+    </div>
+
+    <h5>Products</h5>
+    <div id="lines"></div>
+
+    <button type="button" id="addLine" class="btn btn-outline-primary mb-3">Add line</button>
+
+    <div>
+        <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+        <button type="submit" class="btn btn-primary">Save</button>
+    </div>
+</form>
+
+<datalist id="categoryList">
+    @foreach (var category in categories)
+    {
+        <option value="@category"></option>
+    }
+</datalist>
+
+@* Blueprint of one line: the script copies it every time "Add line" is pressed *@
+<template id="lineTemplate">
+    <div class="card mb-3 purchase-line">
+        <div class="card-body">
+            <div class="d-flex justify-content-between mb-2">
+                <div class="form-check">
+                    <label class="form-check-label">
+                        <input type="checkbox" class="form-check-input is-new-product" />
+                        New product
+                    </label>
+                </div>
+                <button type="button" class="btn-close remove-line" aria-label="Remove line"></button>
+            </div>
+
+            <div class="row g-2">
+                <div class="col-12 existing-fields">
+                    <label class="form-label">Product</label>
+                    <select data-field="ProductId" class="form-select" required>
+                        <option value="">Select a product</option>
+                        @foreach (var product in products)
+                        {
+                            <option value="@product.Id">@product.Name</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="col-12 new-fields d-none">
+                    <div class="row g-2">
+                        <div class="col-md-4">
+                            <label class="form-label">Name</label>
+                            <input data-field="NewProductName" class="form-control" required disabled />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Category</label>
+                            <input data-field="NewProductCategory" list="categoryList" class="form-control" required disabled />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Sale price</label>
+                            <input data-field="NewProductPrice" type="number" step="0.01" min="0.01" class="form-control" required disabled />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Quantity</label>
+                    <input data-field="Quantity" type="number" min="1" class="form-control" required />
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Unit cost</label>
+                    <input data-field="UnitCost" type="number" step="0.01" min="0.01" class="form-control" required />
+                </div>
+            </div>
+        </div>
+    </div>
+</template>
+
+@section Scripts {
+    <script>
+        const lines = document.getElementById('lines');
+        const lineTemplate = document.getElementById('lineTemplate');
+
+        // MVC only binds a list when its indexes are 0, 1, 2... with no gaps, so we renumber after every change
+        function renumber() {
+            lines.querySelectorAll('.purchase-line').forEach((row, index) => {
+                row.querySelectorAll('[data-field]').forEach(input => {
+                    input.name = `Lines[${index}].${input.dataset.field}`;
+                });
+            });
+        }
+
+        // Disabled inputs are not sent, so only the fields of the chosen mode reach the server
+        function setMode(row, isNew) {
+            row.querySelector('.existing-fields').classList.toggle('d-none', isNew);
+            row.querySelector('.new-fields').classList.toggle('d-none', !isNew);
+            row.querySelectorAll('.existing-fields [data-field]').forEach(input => input.disabled = isNew);
+            row.querySelectorAll('.new-fields [data-field]').forEach(input => input.disabled = !isNew);
+        }
+
+        function addLine() {
+            lines.appendChild(lineTemplate.content.cloneNode(true));
+            renumber();
+        }
+
+        document.getElementById('addLine').addEventListener('click', addLine);
+
+        lines.addEventListener('click', function (event) {
+            // A purchase needs at least one line
+            if (event.target.classList.contains('remove-line') && lines.children.length > 1) {
+                event.target.closest('.purchase-line').remove();
+                renumber();
+            }
+        });
+
+        lines.addEventListener('change', function (event) {
+            if (event.target.classList.contains('is-new-product')) {
+                setMode(event.target.closest('.purchase-line'), event.target.checked);
+            }
+        });
+
+        addLine();
+    </script>
+
+}
