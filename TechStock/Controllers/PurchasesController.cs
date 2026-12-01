@@ -56,6 +56,7 @@ public class PurchasesController : Controller
             errors.Add("Select a valid supplier.");
         }
 
+
         // Load the existing products used by the lines in one query, instead of one query per line
         var productIds = model.Lines
             .Where(l => l.ProductId.HasValue)
@@ -158,5 +159,86 @@ public class PurchasesController : Controller
         await _context.SaveChangesAsync();
 
         return RedirectToAction("Index");
+    }
+    public async Task<IActionResult> Details(int id)
+    {
+        var purchase = await _context.Purchases
+            .Include(p => p.Supplier)
+            .Include(p => p.Details)
+                .ThenInclude(d => d.Product)
+            .FirstOrDefaultAsync(p => p.Id == id);
+
+        if (purchase == null)
+        {
+            return NotFound();
+        }
+
+        return View(purchase);
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> Cancel(int id, bool confirmed)
+    {
+        // Details and their products are loaded because the stock of each product has to be reversed
+        var purchase = await _context.Purchases
+            .Include(p => p.Details)
+                .ThenInclude(d => d.Product)
+            .FirstOrDefaultAsync(p => p.Id == id);
+
+        if (purchase == null)
+        {
+            return NotFound();
+        }
+
+        // The checkbox is also checked here: the page alone cannot be trusted
+        if (!confirmed)
+        {
+            TempData["Error"] = "Tick the confirmation box to cancel the purchase.";
+            return RedirectToAction("Details", new { id });
+        }
+
+        if (purchase.IsCancelled)
+        {
+            TempData["Error"] = "This purchase is already cancelled.";
+            return RedirectToAction("Details", new { id });
+        }
+
+        // A product could appear in more than one line, so the quantities are added up per product
+        var toReverse = purchase.Details
+            .GroupBy(d => d.Product!)
+            .Select(g => new { Product = g.Key, Quantity = g.Sum(d => d.Quantity) })
+            .ToList();
+
+        // Stock cannot go below 0 (database rule): if some units were already sold, the purchase cannot be cancelled
+        var blocked = toReverse
+            .Where(x => x.Product.Stock < x.Quantity)
+            .Select(x => $"{x.Product.Name} (in stock: {x.Product.Stock}, purchased: {x.Quantity})")
+            .ToList();
+
+        if (blocked.Count > 0)
+        {
+            TempData["Error"] = "Cannot cancel: part of this stock was already sold. " + string.Join(" | ", blocked);
+            return RedirectToAction("Details", new { id });
+        }
+
+        foreach (var item in toReverse)
+        {
+            item.Product.Stock -= item.Quantity;
+
+            // The stock history is never edited: the reversal is a new movement with a negative quantity
+            _context.StockMovements.Add(new StockMovement
+            {
+                Type = "Purchase",
+                Quantity = -item.Quantity,
+                Product = item.Product,
+                Purchase = purchase,
+                Notes = $"Cancelled purchase #{purchase.Id}"
+            });
+        }
+
+        purchase.IsCancelled = true;
+        await _context.SaveChangesAsync();
+
+        return RedirectToAction("Details", new { id });
     }
 }

@@ -1,0 +1,88 @@
+﻿@model TechStock.Models.Purchase
+
+@{
+    ViewData["Title"] = $"Purchase #{Model.Id}";
+}
+
+<h1>
+    Purchase #@Model.Id
+    @if (Model.IsCancelled)
+    {
+        <span class="badge bg-secondary fs-6 align-middle">Cancelled</span>
+    }
+</h1>
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+<dl class="row">
+    <dt class="col-sm-2">Date</dt>
+    <dd class="col-sm-10">@Model.Date.ToString("yyyy-MM-dd HH:mm")</dd>
+
+    <dt class="col-sm-2">Supplier</dt>
+    <dd class="col-sm-10">@Model.Supplier?.Name</dd>
+</dl>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Product</th>
+            <th class="text-end">Quantity</th>
+            <th class="text-end">Unit cost</th>
+            <th class="text-end">Subtotal</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var detail in Model.Details)
+        {
+            <tr>
+                <td>@detail.Product?.Name</td>
+                <td class="text-end">@detail.Quantity</td>
+                <td class="text-end">@detail.UnitCost.ToString("N2")</td>
+                <td class="text-end">@((detail.Quantity * detail.UnitCost).ToString("N2"))</td>
+            </tr>
+        }
+    </tbody>
+    <tfoot>
+        <tr>
+            <th colspan="3" class="text-end">Total</th>
+            <th class="text-end">@Model.Total.ToString("N2")</th>
+        </tr>
+    </tfoot>
+</table>
+
+<a asp-action="Index" class="btn btn-secondary">Back to purchases</a>
+
+@if (!Model.IsCancelled)
+{
+    <div class="card border-danger mt-4">
+        <div class="card-body">
+            <h5 class="card-title text-danger">Cancel this purchase</h5>
+            <p class="card-text">The purchased stock will be removed from the inventory. This cannot be undone.</p>
+
+            <form asp-action="Cancel" asp-route-id="@Model.Id" method="post">
+                <div class="form-check mb-3">
+                    <label class="form-check-label">
+                        <input type="checkbox" name="confirmed" value="true" id="confirmCancel" class="form-check-input" />
+                        I understand that this purchase will be cancelled permanently
+                    </label>
+                </div>
+                @* Disabled until the box is ticked, so the cancellation is always deliberate *@
+                <button type="submit" id="cancelButton" class="btn btn-danger" disabled>Cancel purchase</button>
+            </form>
+        </div>
+    </div>
+
+    @section Scripts {
+        <script>
+            const confirmBox = document.getElementById('confirmCancel');
+            const cancelButton = document.getElementById('cancelButton');
+
+            confirmBox.addEventListener('change', function () {
+                cancelButton.disabled = !confirmBox.checked;
+            });
+        </script>
+    }
+}

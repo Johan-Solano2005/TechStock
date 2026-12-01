@@ -30,6 +30,9 @@
                 <td>@purchase.Supplier?.Name</td>
                 <td>@purchase.Total.ToString("N2")</td>
                 <td>@(purchase.IsCancelled ? "Cancelled" : "Completed")</td>
+                <td class="text-end">
+                    <a asp-action="Details" asp-route-id="@purchase.Id" class="btn btn-sm btn-outline-primary">Details</a>
+                </td>
             </tr>
         }
     </tbody>
