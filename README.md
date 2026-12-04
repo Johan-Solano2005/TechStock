@@ -62,6 +62,6 @@ dotnet run --project TechStock
 
 ## Future improvements
 
-- Purchases: create a purchase with several lines, update stock automatically, and cancel it
+- Remove manual stock editing from the product forms (stock should only change through purchases and sales)
 - Sales: apply discounts and taxes, update stock, and cancel
 - Product category is free text; replace with suggestions or a `Category` table to avoid duplicates
