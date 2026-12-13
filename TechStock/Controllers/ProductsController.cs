@@ -36,12 +36,22 @@ public class ProductsController : Controller
     [HttpPost]
     public async Task<IActionResult> Create(Product product)
     {
+
+        product.Name = (product.Name ?? string.Empty).Trim();
+        // Two products with the same name would make the product search ambiguous
+        bool nameExists = await _context.Products.AnyAsync(s => s.Name == product.Name);
+        if (nameExists)
+        {
+            ModelState.AddModelError("Name", "A product with this name already exists.");
+        }
+
         // Invalid data is not saved; the error is shown on the list page
         if (!ModelState.IsValid)
         {
             SetValidationError();
             return RedirectToAction("Index");
         }
+
 
         _context.Products.Add(product);
         await _context.SaveChangesAsync();
@@ -53,6 +63,13 @@ public class ProductsController : Controller
     [HttpPost]
     public async Task<IActionResult> Edit(Product product)
     {
+        product.Name = (product.Name ?? string.Empty).Trim();
+        bool nameExists = await _context.Products.AnyAsync(p => p.Name == product.Name && p.Id != product.Id);
+        if (nameExists)
+        {
+            ModelState.AddModelError("Name", "A product with this name already exists.");
+        }
+        // Invalid data is not saved; the error is shown on the list page
         if (!ModelState.IsValid)
         {
             SetValidationError();
@@ -70,7 +87,6 @@ public class ProductsController : Controller
         var errors = ModelState
             .Where(kv => kv.Value.Errors.Count > 0)
             .Select(kv => $"{kv.Key}: {kv.Value.Errors[0].ErrorMessage}");
-
         // TempData (not ViewBag) because the message has to survive the redirect
         TempData["Error"] = "Could not save the product. " + string.Join(" | ", errors);
     }
