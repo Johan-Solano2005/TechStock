@@ -1,0 +1,44 @@
+﻿@model List<TechStock.Models.Sale>
+
+@{
+    ViewData["Title"] = "Sales";
+}
+
+<h1>Sales</h1>
+
+<a asp-action="Create" class="btn btn-primary mb-3">New sale</a>
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Date</th>
+            <th class="text-end">Subtotal</th>
+            <th class="text-end">Discount</th>
+            <th class="text-end">Tax</th>
+            <th class="text-end">Total</th>
+            <th>Status</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var sale in Model)
+        {
+            @* Cancelled sales stay in the list, greyed out, to keep the history *@
+            <tr class="@(sale.IsCancelled ? "text-muted" : "")">
+                <td>@sale.Date.ToString("yyyy-MM-dd HH:mm")</td>
+                <td class="text-end">@sale.Subtotal.ToString("N2")</td>
+                <td class="text-end">@sale.DiscountTotal.ToString("N2")</td>
+                <td class="text-end">@sale.TaxTotal.ToString("N2")</td>
+                <td class="text-end">@sale.Total.ToString("N2")</td>
+                <td>@(sale.IsCancelled ? "Cancelled" : "Completed")</td>
+                <td class="text-end">
+                    <a asp-action="Details" asp-route-id="@sale.Id" class="btn btn-sm btn-outline-primary">Details</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

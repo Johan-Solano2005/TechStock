@@ -65,24 +65,13 @@
             <form asp-action="Cancel" asp-route-id="@Model.Id" method="post">
                 <div class="form-check mb-3">
                     <label class="form-check-label">
-                        <input type="checkbox" name="confirmed" value="true" id="confirmCancel" class="form-check-input" />
+                        @* required: the browser blocks the submit until the box is ticked, so the cancellation is always deliberate *@
+                        <input type="checkbox" name="confirmed" value="true" class="form-check-input" required />
                         I understand that this purchase will be cancelled permanently
                     </label>
                 </div>
-                @* Disabled until the box is ticked, so the cancellation is always deliberate *@
-                <button type="submit" id="cancelButton" class="btn btn-danger" disabled>Cancel purchase</button>
+                <button type="submit" class="btn btn-danger">Cancel purchase</button>
             </form>
         </div>
     </div>
-
-    @section Scripts {
-        <script>
-            const confirmBox = document.getElementById('confirmCancel');
-            const cancelButton = document.getElementById('cancelButton');
-
-            confirmBox.addEventListener('change', function () {
-                cancelButton.disabled = !confirmBox.checked;
-            });
-        </script>
-    }
 }

@@ -1,0 +1,79 @@
+﻿@model TechStock.Models.Sale
+
+@{
+    ViewData["Title"] = $"Sale #{Model.Id}";
+}
+
+<h1>
+    Sale #@Model.Id
+    @if (Model.IsCancelled)
+    {
+        <span class="badge bg-secondary fs-6 align-middle">Cancelled</span>
+    }
+</h1>
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+<dl class="row">
+    <dt class="col-sm-2">Date</dt>
+    <dd class="col-sm-10">@Model.Date.ToString("yyyy-MM-dd HH:mm")</dd>
+</dl>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Product</th>
+            <th class="text-end">Quantity</th>
+            <th class="text-end">Unit price</th>
+            <th class="text-end">Discount</th>
+            <th class="text-end">Tax</th>
+            <th class="text-end">Amount</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var detail in Model.Details)
+        {
+            <tr>
+                <td>@detail.Product?.Name</td>
+                <td class="text-end">@detail.Quantity</td>
+                <td class="text-end">@detail.UnitPrice.ToString("N2")</td>
+                <td class="text-end">@detail.DiscountAmount.ToString("N2")</td>
+                <td class="text-end">@detail.TaxAmount.ToString("N2")</td>
+                @* Amount before tax: quantity x price, minus the discount *@
+                <td class="text-end">@((detail.Quantity * detail.UnitPrice - detail.DiscountAmount).ToString("N2"))</td>
+            </tr>
+        }
+    </tbody>
+    <tfoot>
+        <tr><th colspan="5" class="text-end">Subtotal</th><th class="text-end">@Model.Subtotal.ToString("N2")</th></tr>
+        <tr><th colspan="5" class="text-end">Discount</th><th class="text-end">@Model.DiscountTotal.ToString("N2")</th></tr>
+        <tr><th colspan="5" class="text-end">Tax</th><th class="text-end">@Model.TaxTotal.ToString("N2")</th></tr>
+        <tr><th colspan="5" class="text-end">Total</th><th class="text-end">@Model.Total.ToString("N2")</th></tr>
+    </tfoot>
+</table>
+
+<a asp-action="Index" class="btn btn-secondary">Back to sales</a>
+
+@if (!Model.IsCancelled)
+{
+    <div class="card border-danger mt-4">
+        <div class="card-body">
+            <h5 class="card-title text-danger">Cancel this sale</h5>
+            <p class="card-text">The sold stock will be returned to the inventory. This cannot be undone.</p>
+
+            <form asp-action="Cancel" asp-route-id="@Model.Id" method="post">
+                <div class="form-check mb-3">
+                    <label class="form-check-label">
+                        @* required: the browser blocks the submit until the box is ticked, so the cancellation is always deliberate *@
+                        <input type="checkbox" name="confirmed" value="true" class="form-check-input" required />
+                        I understand that this sale will be cancelled permanently
+                    </label>
+                </div>
+                <button type="submit" class="btn btn-danger">Cancel sale</button>
+            </form>
+        </div>
+    </div>
+}
