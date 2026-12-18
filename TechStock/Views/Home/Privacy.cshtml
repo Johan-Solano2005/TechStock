@@ -1,6 +1,46 @@
 ﻿@{
-    ViewData["Title"] = "Privacy Policy";
+    ViewData["Title"] = "Privacy";
 }
-<h1>@ViewData["Title"]</h1>
 
-<p>Use this page to detail your site's privacy policy.</p>
+<div class="col-lg-8">
+    <h1>@ViewData["Title"]</h1>
+    <p class="text-muted">Last updated: December 2026</p>
+
+    <p>
+        TechStock is a practice project that shows how an inventory and sales system works.
+        It is not a commercial service. This page explains, in plain words, what the application does with data.
+    </p>
+
+    <h2 class="h5 mt-4">What data it stores</h2>
+    <ul>
+        <li>Products: name, category, description, price and stock.</li>
+        <li>Suppliers: name and, optionally, an email and a phone number.</li>
+        <li>Purchases and sales: date, products, quantities and amounts.</li>
+    </ul>
+    <p>
+        There are no user accounts, and sales do not record any customer information.
+    </p>
+
+    <h2 class="h5 mt-4">Where the data lives</h2>
+    <p>
+        Everything is saved in the SQL Server database that the person running the application has configured.
+        Nothing is sent to other companies or external services.
+    </p>
+
+    <h2 class="h5 mt-4">Cookies and tracking</h2>
+    <p>
+        The application has no analytics, no advertising and no tracking. It only uses the technical cookies
+        that ASP.NET Core needs to protect the forms and to show a message after a page redirect.
+    </p>
+
+    <h2 class="h5 mt-4">External resources</h2>
+    <p>
+        The styles and scripts (Bootstrap and jQuery) are served by the application itself,
+        so visiting a page does not contact any outside server.
+    </p>
+
+    <h2 class="h5 mt-4">Questions</h2>
+    <p>
+        Since this is a practice project, any question about the data should go to the person who runs this copy of the application.
+    </p>
+</div>

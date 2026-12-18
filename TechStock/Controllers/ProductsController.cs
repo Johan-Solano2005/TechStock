@@ -52,7 +52,7 @@ public class ProductsController : Controller
             return RedirectToAction("Index");
         }
 
-
+        product.Stock = 0;
         _context.Products.Add(product);
         await _context.SaveChangesAsync();
 
@@ -77,7 +77,7 @@ public class ProductsController : Controller
         }
 
         // Update (not Add): the product arrives with its Id, sent by the hidden field of the edit modal
-        _context.Products.Update(product);
+    
         await _context.SaveChangesAsync();
         return RedirectToAction("Index");
     }

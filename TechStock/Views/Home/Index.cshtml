@@ -1,8 +1,85 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Home";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<section class="p-5 mb-4 bg-light border rounded-3 text-center">
+    <h1 class="display-5 fw-bold">TechStock</h1>
+    <p class="lead text-muted col-lg-8 mx-auto">
+        Inventory and sales management for a technology store: register products, receive stock
+        from suppliers and sell, always knowing exactly what is on the shelf.
+    </p>
+    <div class="d-flex flex-wrap gap-2 justify-content-center">
+        <a asp-controller="Sales" asp-action="Create" class="btn btn-primary btn-lg">New sale</a>
+        <a asp-controller="Purchases" asp-action="Create" class="btn btn-outline-primary btn-lg">New purchase</a>
+    </div>
+</section>
+
+<h2 class="h4 mb-3">Where do you want to go?</h2>
+<div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-3 mb-5">
+    <div class="col">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body">
+                <h3 class="h5 card-title">Products</h3>
+                <p class="card-text text-muted">The catalog: names, categories, prices and the current stock of each product.</p>
+                <a asp-controller="Products" asp-action="Index" class="stretched-link">Open products</a>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body">
+                <h3 class="h5 card-title">Suppliers</h3>
+                <p class="card-text text-muted">The companies that supply the store, with their contact details.</p>
+                <a asp-controller="Suppliers" asp-action="Index" class="stretched-link">Open suppliers</a>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body">
+                <h3 class="h5 card-title">Purchases</h3>
+                <p class="card-text text-muted">Stock that arrives from a supplier. Each purchase increases the inventory.</p>
+                <a asp-controller="Purchases" asp-action="Index" class="stretched-link">Open purchases</a>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body">
+                <h3 class="h5 card-title">Sales</h3>
+                <p class="card-text text-muted">Products that leave the store, with discounts and tax. Each sale decreases the inventory.</p>
+                <a asp-controller="Sales" asp-action="Index" class="stretched-link">Open sales</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<h2 class="h4 mb-3">How it works</h2>
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <span class="badge rounded-pill bg-primary fs-5 mb-2">1</span>
+        <h3 class="h5">Register the products</h3>
+        <p class="text-muted mb-0">Create them ahead of time, before the shipment arrives. Every new product starts with stock 0.</p>
+    </div>
+    <div class="col-md-4">
+        <span class="badge rounded-pill bg-primary fs-5 mb-2">2</span>
+        <h3 class="h5">Receive stock with a purchase</h3>
+        <p class="text-muted mb-0">Choose the supplier and add the products that arrived. The stock goes up with each purchase.</p>
+    </div>
+    <div class="col-md-4">
+        <span class="badge rounded-pill bg-primary fs-5 mb-2">3</span>
+        <h3 class="h5">Sell</h3>
+        <p class="text-muted mb-0">Add products to the sale. The server reads the prices and calculates the discounts, the 13% tax and the total.</p>
+    </div>
+</div>
+
+<p class="text-muted small border-top pt-3">
+    Purchases and sales are cancelled, never deleted: cancelling puts the stock back and keeps the history intact.
+</p>
+
+<div class="d-flex flex-wrap gap-2 mb-4">
+    <span class="badge text-bg-secondary">ASP.NET Core MVC</span>
+    <span class="badge text-bg-secondary">Entity Framework Core</span>
+    <span class="badge text-bg-secondary">SQL Server</span>
+    <span class="badge text-bg-secondary">Bootstrap 5</span>
 </div>

@@ -19,8 +19,7 @@
 <form method="get" asp-action="Index" class="form-check my-3">
     <input type="checkbox" name="showInactive" value="true" id="showInactive"
            class="form-check-input"
-           checked="@(ViewBag.ShowInactive == true)"
-           onchange="this.form.submit()" />
+           checked="@(ViewBag.ShowInactive == true)" />
     <label class="form-check-label" for="showInactive">Show inactive products</label>
 </form>
 
@@ -50,10 +49,6 @@
                     <div class="mb-3">
                         <label class="form-label">Price</label>
                         <input name="Price" type="number" step="0.01" min="0" class="form-control" required />
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label">Stock</label>
-                        <input name="Stock" type="number" min="0" class="form-control" required />
                     </div>
                 </div>
 
@@ -96,10 +91,6 @@
                     <div class="mb-3">
                         <label class="form-label">Price</label>
                         <input name="Price" id="editPrice" type="number" step="0.01" min="0" class="form-control" required />
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label">Stock</label>
-                        <input name="Stock" id="editStock" type="number" min="0" class="form-control" required />
                     </div>
                     @* An unchecked checkbox sends nothing, so the hidden "false" covers that case.
    It goes after the checkbox so "true" wins when it is checked *@
@@ -151,7 +142,6 @@
                             data-category="@product.Category"
                             data-description="@product.Description"
                             data-price="@product.Price.ToString(System.Globalization.CultureInfo.InvariantCulture)"
-                            data-stock="@product.Stock"
                             data-active="@product.IsActive.ToString().ToLower()">
                         Edit
                     </button>
@@ -163,21 +153,5 @@
 
 
 @section Scripts {
-    <script>
-        // Fill the edit modal with the data of the row whose Edit button opened it
-        const editModal = document.getElementById('editProductModal');
-
-        editModal.addEventListener('show.bs.modal', function (event) {
-            // relatedTarget is the button that triggered the modal
-            const button = event.relatedTarget;
-
-            document.getElementById('editId').value = button.getAttribute('data-id');
-            document.getElementById('editName').value = button.getAttribute('data-name');
-            document.getElementById('editCategory').value = button.getAttribute('data-category');
-            document.getElementById('editDescription').value = button.getAttribute('data-description');
-            document.getElementById('editPrice').value = button.getAttribute('data-price');
-            document.getElementById('editStock').value = button.getAttribute('data-stock');
-            document.getElementById('editActive').checked = button.getAttribute('data-active') === 'true';
-        });
-    </script>
+    <script src="~/js/products-index.js"></script>
 }

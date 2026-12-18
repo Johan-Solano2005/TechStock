@@ -121,17 +121,5 @@
 </table>
 
 @section Scripts {
-    <script>
-        const editModal = document.getElementById('editSupplierModal');
-
-        // When the edit modal opens, fill its fields with the data of the clicked supplier
-        editModal.addEventListener('show.bs.modal', function (event) {
-            const button = event.relatedTarget;
-
-            document.getElementById('editId').value = button.getAttribute('data-id');
-            document.getElementById('editName').value = button.getAttribute('data-name');
-            document.getElementById('editEmail').value = button.getAttribute('data-email');
-            document.getElementById('editPhone').value = button.getAttribute('data-phone');
-        });
-    </script>
+    <script src="~/js/suppliers-index.js"></script>
 }
